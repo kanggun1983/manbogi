@@ -38,6 +38,14 @@ android {
     }
 
     signingConfigs {
+        // 시험용(debug) 서명 키를 저장소에 고정: 빌드마다 키가 바뀌면 휴대폰에 덮어 설치가 안 됨.
+        // 시험용 전용 키라 공개돼도 괜찮음 (스토어용 키는 따로, 절대 올리지 않음)
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         val storePath = signingValue("storeFile", "MANBOGI_KEYSTORE_PATH")
         if (storePath != null) {
             create("release") {
