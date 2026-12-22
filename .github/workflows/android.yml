@@ -30,11 +30,25 @@ jobs:
       - name: 서명 키 준비
         env:
           KEYSTORE_BASE64: ${{ secrets.MANBOGI_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.MANBOGI_KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
-            echo "MANBOGI_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::MANBOGI_KEYSTORE_BASE64가 비어 있어 서명하지 않습니다"
+            exit 0
           fi
+          # 휴대폰에서 복사할 때 섞이는 줄바꿈·공백·BEGIN/END 표시를 걸러 냄
+          CLEAN=$(printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n\t' | sed -e 's/-----BEGIN-----//' -e 's/-----END-----//')
+          echo "붙여 넣은 글자 수(정리 후): ${#CLEAN} (정상: 3468)"
+          if ! printf '%s' "$CLEAN" | base64 -d > "$RUNNER_TEMP/upload.jks" 2>/dev/null; then
+            echo "::error::MANBOGI_KEYSTORE_BASE64 글자가 잘렸거나 다른 글자가 섞였습니다. 정보 파일의 긴 줄을 처음부터 끝까지 다시 복사해 넣어 주세요."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KS_PASS" >/dev/null 2>&1; then
+            echo "::error::키 파일은 읽었지만 비밀번호(MANBOGI_KEYSTORE_PASSWORD)가 맞지 않습니다."
+            exit 1
+          fi
+          echo "서명 키 확인 완료"
+          echo "MANBOGI_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
       - name: 빌드 (테스트용 APK + 스토어용 AAB)
         env:
