@@ -45,6 +45,16 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug bundleRelease
 
+      - name: 스토어용 AAB 서명 확인
+        run: |
+          AAB=$(ls app/build/outputs/bundle/release/*.aab)
+          if [ -n "$MANBOGI_KEYSTORE_PATH" ] && jarsigner -verify "$AAB" | grep -q "jar verified"; then
+            echo "SIGNED-OK: 스토어용 AAB가 업로드 키로 서명됨"
+            keytool -printcert -jarfile "$AAB" | grep -E "SHA256|Owner"
+          else
+            echo "::warning::NOT-SIGNED: 서명 키 Secrets가 없거나 잘못되어 AAB가 서명되지 않았습니다"
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: manbogi-debug-apk
