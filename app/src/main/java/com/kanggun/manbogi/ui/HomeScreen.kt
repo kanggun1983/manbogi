@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -118,7 +117,7 @@ fun HomeScreen(
 
         // 거리 · 칼로리 · 시간을 한 줄에
         AppCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 18.dp)) {
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 StatTile("거리", Fmt.km(Calc.km(steps, settings)), "km", Modifier.weight(1f))
                 VLine()
                 StatTile("칼로리", Fmt.num(Calc.kcal(steps, settings)), "kcal", Modifier.weight(1f))
@@ -194,14 +193,14 @@ private fun StatTile(label: String, value: String, unit: String, modifier: Modif
             },
             style = TextStyle(color = c.onSurface, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center),
             maxLines = 1,
-            autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 26.sp),
+            autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 28.sp),
         )
     }
 }
 
 @Composable
 private fun VLine() {
-    Box(Modifier.width(1.dp).fillMaxHeight().padding(vertical = 6.dp).background(MaterialTheme.colorScheme.outlineVariant))
+    Box(Modifier.width(1.dp).height(44.dp).background(MaterialTheme.colorScheme.outlineVariant))
 }
 
 @Composable

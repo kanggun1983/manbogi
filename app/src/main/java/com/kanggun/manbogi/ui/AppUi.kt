@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -70,7 +71,11 @@ fun ManbogiApp(
     onOpenAdPrivacy: () -> Unit = {},
 ) {
     if (!settings.onboarded) {
-        Scaffold(containerColor = MaterialTheme.colorScheme.surface) { pad -> Onboarding(Modifier.padding(pad), onStart) }
+        Scaffold(containerColor = MaterialTheme.colorScheme.surface) { pad ->
+            Box(Modifier.padding(pad).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Onboarding(Modifier.widthIn(max = 600.dp), onStart)
+            }
+        }
         return
     }
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
@@ -89,7 +94,9 @@ fun ManbogiApp(
         },
         bottomBar = { BottomNav(tab) { tab = it } },
     ) { pad ->
-        Box(Modifier.padding(pad)) {
+        // 폴드를 펼친 넓은 화면·태블릿에서는 내용 폭을 600dp로 제한해 가운데 정렬
+        Box(Modifier.padding(pad).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+          Box(Modifier.widthIn(max = 600.dp).fillMaxWidth()) {
             when (tab) {
                 Tab.HOME -> HomeScreen(
                     today = today,
@@ -111,6 +118,7 @@ fun ManbogiApp(
                     onOpenAdPrivacy = onOpenAdPrivacy,
                 )
             }
+          }
         }
     }
 }
