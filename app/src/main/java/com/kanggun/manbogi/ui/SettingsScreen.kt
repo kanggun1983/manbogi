@@ -2,28 +2,27 @@ package com.kanggun.manbogi.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kanggun.manbogi.Fmt
 import com.kanggun.manbogi.TextSize
 import com.kanggun.manbogi.ThemeMode
 import com.kanggun.manbogi.UserSettings
 
-@OptIn(ExperimentalLayoutApi::class)
+private val GoalPresets = listOf(3000, 5000, 7000, 10000)
+
 @Composable
 fun SettingsScreen(
     settings: UserSettings,
@@ -34,119 +33,106 @@ fun SettingsScreen(
     showAdPrivacy: Boolean = false,
     onOpenAdPrivacy: () -> Unit = {},
 ) {
+    val c = MaterialTheme.colorScheme
     Column(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("설정", style = MaterialTheme.typography.headlineLarge)
+        Text("설정", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 2.dp))
 
-        SectionCard {
-            Text("글자 크기", style = MaterialTheme.typography.titleLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextSize.entries.forEach { t ->
-                    ChoiceButton(
-                        t.label, settings.textSize == t,
-                        onClick = { onChange { it.copy(textSize = t) } },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+        AppCard {
+            CardTitle("하루 목표")
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                RoundButton("−", "목표 500걸음 줄이기", { onChange { it.copy(goal = it.goal - 500) } }, size = 56.dp)
+                Text(
+                    "${Fmt.num(settings.goal)}걸음",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = c.primary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f),
+                )
+                RoundButton("+", "목표 500걸음 늘리기", { onChange { it.copy(goal = it.goal + 500) } }, size = 56.dp)
             }
-        }
-
-        SectionCard {
-            Text("하루 목표 걸음", style = MaterialTheme.typography.titleLarge)
-            Stepper(
-                value = "${Fmt.num(settings.goal)}걸음",
-                onMinus = { onChange { it.copy(goal = it.goal - 500) } },
-                onPlus = { onChange { it.copy(goal = it.goal + 500) } },
-                minusLabel = "목표 500걸음 줄이기",
-                plusLabel = "목표 500걸음 늘리기",
+            Segmented(
+                options = listOf("3천", "5천", "7천", "1만"),
+                selectedIndex = GoalPresets.indexOf(settings.goal),
+                onSelect = { i -> onChange { it.copy(goal = GoalPresets[i]) } },
             )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                listOf(3000, 5000, 7000, 10000).forEach { g ->
-                    ChoiceButton(Fmt.num(g), settings.goal == g, onClick = { onChange { it.copy(goal = g) } })
-                }
-            }
             Text(
-                "처음에는 무리하지 말고 3,000~5,000걸음부터 시작해 보세요.",
+                "처음에는 3천~5천 걸음부터 시작해 보세요",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = c.onSurfaceVariant,
             )
         }
 
-        SectionCard {
-            Text("키와 몸무게", style = MaterialTheme.typography.titleLarge)
-            Text(
-                "거리와 칼로리를 계산하는 데만 쓰여요.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        AppCard {
+            CardTitle("글자 크기")
+            Segmented(
+                options = TextSize.entries.map { it.label },
+                selectedIndex = settings.textSize.ordinal,
+                onSelect = { i -> onChange { it.copy(textSize = TextSize.entries[i]) } },
             )
-            Text("키", style = MaterialTheme.typography.titleMedium)
-            Stepper(
-                value = "${settings.heightCm} cm",
+        }
+
+        AppCard {
+            CardTitle("화면 색")
+            Segmented(
+                options = listOf("자동", "밝게", "어둡게"),
+                selectedIndex = settings.themeMode.ordinal,
+                onSelect = { i -> onChange { it.copy(themeMode = ThemeMode.entries[i]) } },
+            )
+            Text(
+                "자동은 휴대폰 설정을 따라가요",
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.onSurfaceVariant,
+            )
+        }
+
+        AppCard(spacing = 16.dp) {
+            Column {
+                CardTitle("내 정보")
+                Text(
+                    "거리와 칼로리 계산에만 쓰여요",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.onSurfaceVariant,
+                )
+            }
+            StepperRow(
+                "키", "${settings.heightCm}cm",
                 onMinus = { onChange { it.copy(heightCm = it.heightCm - 1) } },
                 onPlus = { onChange { it.copy(heightCm = it.heightCm + 1) } },
-                minusLabel = "키 1센티미터 줄이기",
-                plusLabel = "키 1센티미터 늘리기",
+                minusLabel = "키 1센티미터 줄이기", plusLabel = "키 1센티미터 늘리기",
             )
-            Text("몸무게", style = MaterialTheme.typography.titleMedium)
-            Stepper(
-                value = "${settings.weightKg} kg",
+            StepperRow(
+                "몸무게", "${settings.weightKg}kg",
                 onMinus = { onChange { it.copy(weightKg = it.weightKg - 1) } },
                 onPlus = { onChange { it.copy(weightKg = it.weightKg + 1) } },
-                minusLabel = "몸무게 1킬로그램 줄이기",
-                plusLabel = "몸무게 1킬로그램 늘리기",
+                minusLabel = "몸무게 1킬로그램 줄이기", plusLabel = "몸무게 1킬로그램 늘리기",
             )
         }
 
-        SectionCard {
-            Text("화면 색", style = MaterialTheme.typography.titleLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ThemeMode.entries.forEach { m ->
-                    ChoiceButton(
-                        m.title, settings.themeMode == m,
-                        onClick = { onChange { it.copy(themeMode = m) } },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
-
-        SectionCard {
-            Text("정보", style = MaterialTheme.typography.titleLarge)
-            Text(
-                "걸음 기록은 이 휴대폰 안에만 저장되며 어디로도 보내지 않아요.",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            OutlinedButton(
-                onClick = onOpenAppSettings,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                shape = RoundedCornerShape(16.dp),
-            ) { Text("알림·권한 설정 열기", style = MaterialTheme.typography.labelLarge) }
-            OutlinedButton(
-                onClick = onOpenPrivacy,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                shape = RoundedCornerShape(16.dp),
-            ) { Text("개인정보처리방침", style = MaterialTheme.typography.labelLarge) }
+        AppCard(contentPadding = PaddingValues(vertical = 6.dp), spacing = 0.dp) {
+            ListRow("알림·권한 설정", onClick = onOpenAppSettings)
+            RowDivider()
+            ListRow("개인정보처리방침", onClick = onOpenPrivacy)
             if (showAdPrivacy) {
-                OutlinedButton(
-                    onClick = onOpenAdPrivacy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                ) { Text("광고 개인정보 설정", style = MaterialTheme.typography.labelLarge) }
+                RowDivider()
+                ListRow("광고 개인정보 설정", onClick = onOpenAdPrivacy)
             }
-            Text(
-                "버전 $versionName",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            RowDivider()
+            ListRow("버전", value = versionName)
         }
-        com.kanggun.manbogi.Ads.Banner()
+
+        Text(
+            "걸음 기록은 이 휴대폰에만 저장되고, 어디로도 보내지 않아요",
+            style = MaterialTheme.typography.bodyMedium,
+            color = c.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        )
     }
 }

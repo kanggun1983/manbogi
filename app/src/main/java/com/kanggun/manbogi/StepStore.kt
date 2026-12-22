@@ -15,7 +15,7 @@ enum class TextSize(val scale: Float, val label: String) {
 }
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK;
-    val title: String get() = when (this) { SYSTEM -> "휴대폰 설정"; LIGHT -> "밝게"; DARK -> "어둡게" }
+    val title: String get() = when (this) { SYSTEM -> "자동"; LIGHT -> "밝게"; DARK -> "어둡게" }
 }
 
 data class UserSettings(

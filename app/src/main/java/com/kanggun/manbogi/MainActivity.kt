@@ -8,10 +8,14 @@ import android.os.Bundle
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.widget.Toast
+import android.graphics.Color
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kanggun.manbogi.ui.ManbogiApp
 import com.kanggun.manbogi.ui.ManbogiTheme
 import com.kanggun.manbogi.ui.StepStatus
+import com.kanggun.manbogi.ui.isDark
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -67,6 +72,17 @@ class MainActivity : ComponentActivity() {
                 !hasSensor -> StepStatus.NO_SENSOR
                 !hasPermission -> StepStatus.NEED_PERMISSION
                 else -> StepStatus.OK
+            }
+            // 앱에서 고른 밝기에 맞춰 상단 시계·배터리 아이콘 색도 바꿈
+            val dark = isDark(settings, isSystemInDarkTheme())
+            DisposableEffect(dark) {
+                enableEdgeToEdge(
+                    statusBarStyle = if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
+                    else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+                    navigationBarStyle = if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
+                    else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+                )
+                onDispose {}
             }
             ManbogiTheme(settings) {
                 ManbogiApp(

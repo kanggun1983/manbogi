@@ -3,7 +3,6 @@ package com.kanggun.manbogi
 import android.app.Activity
 import android.content.Context
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -11,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.gms.ads.AdRequest
@@ -28,7 +26,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * 광고를 한곳에서 관리합니다.
- * - 지금: 기록·설정 화면 맨 아래 배너 1개 (오늘 화면·위젯·알림에는 광고 없음)
+ * - 지금: 앱 화면 맨 위 배너 1개 (아래 메뉴와 떨어져 있음. 위젯·알림에는 광고 없음)
  * - 나중에 전면광고를 넣으면 여기서 '하루 1번, 설치 후 며칠 뒤부터' 같은 규칙을 지킵니다.
  */
 object Ads {
@@ -97,8 +95,7 @@ object Ads {
         DisposableEffect(adView) { onDispose { adView.destroy() } }
         AndroidView(
             factory = { adView },
-            // 버튼과 붙어 있으면 실수로 누르기 쉬우므로 위아래 여백
-            modifier = modifier.fillMaxWidth().padding(vertical = 24.dp),
+            modifier = modifier.fillMaxWidth(),
         )
     }
 }

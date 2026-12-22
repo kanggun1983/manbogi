@@ -82,7 +82,7 @@ object Notifications {
         if (!nm.areNotificationsEnabled()) return
         val n = NotificationCompat.Builder(context, CHANNEL_GOAL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("오늘 목표 달성! 🎉")
+            .setContentTitle("오늘 목표 달성")
             .setContentText("${Fmt.num(goal)}걸음을 모두 걸으셨어요. 정말 잘하셨어요!")
             .setAutoCancel(true)
             .setContentIntent(openAppIntent(context))
